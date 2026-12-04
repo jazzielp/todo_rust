@@ -1,0 +1,7 @@
+[package]
+name = "todo-core"
+version = "0.1.0"
+edition = "2024"
+description = "Todo domain, application service and storage adapters"
+
+[dependencies]
