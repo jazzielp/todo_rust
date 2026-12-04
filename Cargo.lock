@@ -3675,6 +3675,7 @@ dependencies = [
  "tauri",
  "tauri-build",
  "tauri-plugin-opener",
+ "todo-core",
 ]
 
 [[package]]
