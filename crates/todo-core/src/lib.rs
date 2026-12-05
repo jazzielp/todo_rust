@@ -13,5 +13,5 @@ pub mod ports;
 
 pub use application::{TodoError, TodoService};
 pub use domain::{DomainError, Task, TaskTitle};
-pub use infrastructure::{InMemoryRepository, JsonFileRepository};
+pub use infrastructure::{InMemoryRepository, JsonFileRepository, SqliteRepository};
 pub use ports::{RepoError, TaskRepository};

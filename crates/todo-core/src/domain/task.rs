@@ -44,6 +44,18 @@ impl Task {
         }
     }
 
+    /// Rebuilds a task from previously persisted fields, for storage adapters.
+    ///
+    /// Like deserialization, this trusts data written by [`Task`] itself and
+    /// does not re-validate the title.
+    pub(crate) fn restore(id: String, title: String, completed: bool) -> Self {
+        Self {
+            id,
+            title,
+            completed,
+        }
+    }
+
     pub fn id(&self) -> &str {
         &self.id
     }

@@ -11,6 +11,8 @@ pub enum RepoError {
     Io(#[from] std::io::Error),
     #[error("stored data is invalid: {0}")]
     Format(#[from] serde_json::Error),
+    #[error("database operation failed: {0}")]
+    Database(#[from] rusqlite::Error),
 }
 
 /// Persistence port for the task collection.
