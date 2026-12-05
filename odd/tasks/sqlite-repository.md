@@ -39,6 +39,13 @@ Strategy: ask-on-risk. Forecast ~200 authored lines, single PR.
 
 ## Progress / Evidence
 - Branch `feat/sqlite-repository` created from `feat/todo-desktop-app`.
+- T1 `7b2dbaa` feat(core): add sqlite task repository — RED observed on `todo!()` stubs, then GREEN.
+  Load rebuilds tasks through `pub(crate) Task::restore`. Schema: position, id (PK), title, completed.
+- T2 `88520f3` feat(tauri): persist tasks in sqlite — storage file `tasks.db`, no JSON migration.
+- Checks: `cargo test -p todo-core` 29 passed (parent re-ran it); `cargo clippy --workspace --all-targets -D warnings` clean;
+  `cargo check` (src-tauri) ok.
+- Review assess (base `48b67a9`, committed-only, untracked `.atl/` excluded): risk medium, 300 changed lines,
+  `review_due: false` (`under_budget`). The slice is still pending review.
 
 ## Next step
-T1.
+Run the Tauri app manually to confirm persistence, then open a PR (user decision). The `main` branch does not exist yet.
