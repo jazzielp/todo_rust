@@ -3,16 +3,16 @@
 use std::sync::Mutex;
 
 use tauri::{Manager, State};
-use todo_core::{JsonFileRepository, Task, TodoError, TodoService};
+use todo_core::{SqliteRepository, Task, TodoError, TodoService};
 
-type Service = Mutex<TodoService<JsonFileRepository>>;
+type Service = Mutex<TodoService<SqliteRepository>>;
 
-const STORAGE_FILE: &str = "tasks.json";
+const STORAGE_FILE: &str = "tasks.db";
 
 /// Runs a use case against the managed service, mapping errors to messages for the UI.
 fn with_service(
     state: &State<'_, Service>,
-    action: impl FnOnce(&TodoService<JsonFileRepository>) -> Result<Vec<Task>, TodoError>,
+    action: impl FnOnce(&TodoService<SqliteRepository>) -> Result<Vec<Task>, TodoError>,
 ) -> Result<Vec<Task>, String> {
     let service = state
         .lock()
@@ -56,7 +56,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let storage = app.path().app_data_dir()?.join(STORAGE_FILE);
-            let service = TodoService::new(JsonFileRepository::new(storage));
+            let service = TodoService::new(SqliteRepository::new(storage)?);
             app.manage(Mutex::new(service));
             Ok(())
         })
