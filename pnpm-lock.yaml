@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/martian-mono':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@tauri-apps/api':
         specifier: ^2
         version: 2.13.0
@@ -41,6 +44,9 @@ importers:
         version: 8.4.1
 
 packages:
+
+  '@fontsource-variable/martian-mono@5.3.1':
+    resolution: {integrity: sha512-9SNMM0/LeboU5IAey0nbKeiM6jkdEsC3vFb9SURbWggcotSB26lvtLIPDKS8V5a43epWabJZalZCUVhjvYsaqA==}
 
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
@@ -446,6 +452,8 @@ packages:
         optional: true
 
 snapshots:
+
+  '@fontsource-variable/martian-mono@5.3.1': {}
 
   '@oxc-project/types@0.160.0': {}
 

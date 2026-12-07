@@ -1,60 +1,135 @@
+/*
+ * Todo Rust — green-bar listing.
+ * The task list reads like a program listing on continuous-feed paper:
+ * numbered lines, alternate lines banded, the whole window is the sheet.
+ * Oxide is reserved for the one live thing (primary action, focus, caret,
+ * active filter, checked state). Tokens are documented in DESIGN.md.
+ */
+
 :root {
-  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+
+  --ground: oklch(0.17 0.012 160);
+  --band: oklch(0.215 0.016 160);
+  --raised: oklch(0.25 0.018 160);
+  --rule: oklch(0.34 0.02 160);
+  --edge: oklch(0.52 0.03 155);
+  --ink: oklch(0.93 0.014 100);
+  --muted: oklch(0.74 0.02 150);
+  --gutter: oklch(0.64 0.05 155);
+  --oxide: oklch(0.71 0.15 45);
+  --oxide-strong: oklch(0.77 0.14 48);
+  --oxide-wash: oklch(0.71 0.15 45 / 0.14);
+  --on-oxide: oklch(0.17 0.012 160);
+  --danger: oklch(0.72 0.16 22);
+  --danger-wash: oklch(0.235 0.045 25);
+  --danger-edge: oklch(0.5 0.12 25);
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230b110e' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E");
+
+  --radius: 2px;
+  --row-pad: 0.5rem;
+  --gutter-width: 3.25ch;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  font-family: "Martian Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 16px;
-  line-height: 1.5;
-  color: #1f2328;
-  background-color: #f5f5f7;
-  --border: #d0d7de;
-  --divider: #e3e6eb;
-  --muted: #58636e;
-  --accent: #b7410e;
-  --accent-hover: #9b350a;
-  --accent-soft: #fff0e8;
-  --danger: #a81c27;
-  --danger-soft: #fff2f0;
-  --surface: #ffffff;
-  scrollbar-gutter: stable both-edges;
+  font-variation-settings: "wdth" 100;
+  line-height: 1.55;
+  color: var(--ink);
+  background-color: var(--ground);
+  caret-color: var(--oxide);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  scrollbar-color: var(--rule) var(--ground);
+  scrollbar-gutter: stable;
 }
 
-* {
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+
+    --ground: oklch(0.975 0.008 120);
+    --band: oklch(0.94 0.03 150);
+    --raised: oklch(0.92 0.03 150);
+    --rule: oklch(0.8 0.03 155);
+    --edge: oklch(0.6 0.03 155);
+    --ink: oklch(0.22 0.015 160);
+    --muted: oklch(0.45 0.02 155);
+    --gutter: oklch(0.48 0.06 155);
+    --oxide: oklch(0.53 0.15 42);
+    --oxide-strong: oklch(0.47 0.14 40);
+    --oxide-wash: oklch(0.53 0.15 42 / 0.1);
+    --on-oxide: oklch(0.975 0.008 120);
+    --danger: oklch(0.5 0.18 25);
+    --danger-wash: oklch(0.95 0.03 25);
+    --danger-edge: oklch(0.75 0.09 25);
+    --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23f6f8f2' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E");
+  }
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  min-block-size: 100vh;
+  background: var(--ground);
 }
 
+::selection {
+  background: var(--oxide);
+  color: var(--on-oxide);
+}
+
+/* ---------- Sheet ---------- */
+
 .todo {
-  max-width: 40rem;
+  max-inline-size: 46rem;
   margin: 0 auto;
-  padding: 3.25rem 1.5rem;
+  padding: 1.75rem 1.5rem 3rem;
+  font-size: 0.875rem;
 }
 
 .todo__title {
-  margin: 0 0 1.25rem;
-  font-size: 2.25rem;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-  color: var(--accent);
+  margin: 0;
+  padding-block-end: 0.875rem;
+  border-block-end: 1px solid var(--rule);
+  font-size: 1.375rem;
+  font-weight: 760;
+  font-variation-settings: "wdth" 112.5;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink);
 }
 
 .todo__composer {
   min-inline-size: 0;
-  margin: 0;
+  margin: 1.25rem 0 0;
   padding: 0;
   border: 0;
 }
 
 .todo__error {
   margin: 0 0 0.75rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid #f5c9c2;
-  border-radius: 8px;
-  background: var(--danger-soft);
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--danger-edge);
+  border-radius: var(--radius);
+  background: var(--danger-wash);
   color: var(--danger);
   overflow-wrap: anywhere;
 }
+
+/* ---------- Focus ---------- */
+
+.todo :is(button, input):focus-visible {
+  outline: 2px solid var(--oxide);
+  outline-offset: 2px;
+}
+
+/* ---------- Composer ---------- */
 
 .task-input {
   display: flex;
@@ -64,14 +139,18 @@ body {
 .task-input__field,
 .task-item__edit {
   flex: 1;
-  min-width: 0;
+  min-inline-size: 0;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
   font: inherit;
-  background: var(--surface);
-  color: inherit;
-  caret-color: var(--accent);
+  background: var(--band);
+  color: var(--ink);
+  caret-color: var(--oxide);
+}
+
+.task-input__field {
+  min-block-size: 2.75rem;
 }
 
 .task-input__field::placeholder {
@@ -79,110 +158,274 @@ body {
   opacity: 1;
 }
 
-.task-input__field,
-.task-input .button,
-.task-filter > .button,
-.task-list__state .button {
-  min-block-size: 2.75rem;
+.todo :is(.task-input__field, .task-item__edit):focus-visible {
+  border-color: var(--oxide);
+  outline-offset: 0;
+  outline-width: 1px;
 }
 
-.todo :is(button, input):focus-visible {
-  outline: 2px solid var(--accent-hover);
-  outline-offset: 2px;
+.todo__composer:disabled .task-input__field {
+  border-style: dashed;
 }
+
+/* ---------- Buttons ---------- */
 
 .button {
   min-block-size: 2.25rem;
   padding: 0.375rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
   font: inherit;
-  font-size: 0.875rem;
-  background: var(--surface);
-  color: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  background: transparent;
+  color: var(--ink);
   cursor: pointer;
+  transition:
+    background-color 120ms var(--ease-out),
+    border-color 120ms var(--ease-out),
+    color 120ms var(--ease-out);
 }
 
 .button:disabled {
-  opacity: 0.55;
+  border-color: var(--rule);
+  color: var(--muted);
   cursor: default;
 }
 
 .button--primary {
-  min-inline-size: 4.25rem;
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-  font-weight: 600;
+  min-block-size: 2.75rem;
+  min-inline-size: 4.5rem;
+  border-color: var(--oxide);
+  background: var(--oxide);
+  color: var(--on-oxide);
+  font-weight: 700;
+}
+
+.button--primary:disabled {
+  border-color: var(--rule);
+  background: transparent;
+  color: var(--muted);
 }
 
 .button--danger {
   color: var(--danger);
 }
 
-.button--filter {
-  border-color: transparent;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.button--filter[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
 @media (hover: hover) and (pointer: fine) {
   .button:hover:not(:disabled) {
-    border-color: var(--muted);
+    border-color: var(--ink);
+    background: var(--raised);
   }
 
   .button--primary:hover:not(:disabled) {
-    border-color: var(--accent-hover);
-    background: var(--accent-hover);
+    border-color: var(--oxide-strong);
+    background: var(--oxide-strong);
   }
 
-  .button--filter:hover:not([aria-pressed="true"]) {
-    border-color: transparent;
-    background: var(--surface);
-    color: #1f2328;
+  .button--danger:hover:not(:disabled) {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: var(--danger-wash);
   }
 }
 
 .button:active:not(:disabled) {
-  box-shadow: inset 0 0 0 1px currentColor;
+  transform: translateY(1px);
 }
 
+/* ---------- Toolbar: filter, count, clear ---------- */
+
+.task-filter {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0.75rem;
+}
+
+.task-filter > .button {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.task-filter__options {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+}
+
+.button--filter {
+  min-block-size: 2.25rem;
+  border: 0;
+  border-radius: 0;
+  color: var(--muted);
+}
+
+.button--filter + .button--filter {
+  border-inline-start: 1px solid var(--rule);
+}
+
+.button--filter[aria-pressed="true"] {
+  background: var(--oxide-wash);
+  color: var(--oxide);
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--oxide);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button--filter:hover:not([aria-pressed="true"]) {
+    background: var(--raised);
+    color: var(--ink);
+  }
+}
+
+/* The count sits tight against the right margin, outboard of its action. */
+.task-filter__count {
+  grid-column: 4;
+  grid-row: 1;
+  justify-self: end;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ---------- Listing frame ---------- */
+
 .task-list {
+  counter-reset: line;
   list-style: none;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
 }
+
+.task-item {
+  counter-increment: line;
+  display: grid;
+  grid-template-columns: var(--gutter-width) auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 0.625rem;
+  padding: var(--row-pad) 0.5rem var(--row-pad) 0;
+}
+
+.task-item:nth-child(even) {
+  background: var(--band);
+}
+
+/* Line number: decorative, hidden from assistive tech where supported. */
+.task-item::before {
+  content: counter(line, decimal-leading-zero);
+  content: counter(line, decimal-leading-zero) / "";
+  align-self: stretch;
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  padding-inline-end: 0.5rem;
+  border-inline-end: 1px solid var(--rule);
+  margin-block: calc(var(--row-pad) * -1);
+  color: var(--gutter);
+  font-size: 0.75rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .task-item:hover {
+    background: var(--raised);
+  }
+}
+
+.task-item input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-content: center;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--ground) no-repeat center / 0 0;
+  cursor: pointer;
+  transition:
+    background-color 140ms var(--ease-out),
+    background-size 180ms var(--ease-out),
+    border-color 140ms var(--ease-out);
+}
+
+.task-item input[type="checkbox"]:checked {
+  border-color: var(--oxide);
+  background-color: var(--oxide);
+  background-image: var(--check);
+  background-size: 100% 100%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .task-item input[type="checkbox"]:hover:not(:checked) {
+    border-color: var(--oxide);
+  }
+}
+
+.task-item__title {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+
+.task-item__edit {
+  grid-column: 3 / 5;
+  padding-block: 0.25rem;
+}
+
+.task-item .button {
+  min-block-size: 2rem;
+  padding: 0.25rem 0.5rem;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+/* Quiet when idle: Delete reads like Edit until pointed at or focused. */
+.task-item .button--danger {
+  color: var(--muted);
+}
+
+.task-item .button--danger:focus-visible {
+  color: var(--danger);
+}
+
+.task-item--completed .task-item__title {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--gutter);
+  text-decoration-thickness: 1px;
+}
+
+/* ---------- List states (loading, error, empty) ---------- */
 
 .task-list__state {
   display: grid;
   align-content: center;
   justify-items: start;
-  gap: 0.75rem;
-  min-block-size: 9rem;
-  padding: 1.5rem;
+  gap: 0.875rem;
+  min-block-size: 8.5rem;
+  padding: 1.25rem 1.25rem 1.25rem calc(var(--gutter-width) + 1.25rem);
+  background:
+    linear-gradient(var(--rule), var(--rule)) var(--gutter-width) 0 / 1px 100% no-repeat,
+    var(--ground);
   overflow-wrap: anywhere;
 }
 
 .task-list__state--error {
-  border-color: #f5c9c2;
-  background: var(--danger-soft);
+  border-color: var(--danger-edge);
+  background:
+    linear-gradient(var(--danger-edge), var(--danger-edge)) var(--gutter-width) 0 / 1px 100% no-repeat,
+    var(--danger-wash);
 }
 
 .task-list__state-title {
   margin: 0;
-  font-size: 1.0625rem;
-  font-weight: 650;
+  font-size: 0.9375rem;
+  font-weight: 700;
 }
 
 .task-list__state--error .task-list__state-title {
@@ -197,83 +440,63 @@ body {
 .task-list__skeleton {
   display: grid;
   gap: 0.625rem;
-  width: min(100%, 15rem);
+  inline-size: min(100%, 16rem);
 }
 
 .task-list__skeleton span {
-  height: 0.625rem;
-  border-radius: 4px;
-  background: var(--divider);
+  block-size: 0.625rem;
+  border-radius: var(--radius);
+  background: var(--band);
 }
 
 .task-list__skeleton span:last-child {
-  width: 72%;
+  inline-size: 64%;
 }
 
-.task-item {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.625rem 0.75rem;
+@media (prefers-reduced-motion: no-preference) {
+  .task-list__skeleton span {
+    animation: feed 1.4s var(--ease-out) infinite alternate;
+  }
+
+  .task-list__skeleton span:last-child {
+    animation-delay: 200ms;
+  }
 }
 
-.task-item + .task-item {
-  border-top: 1px solid var(--divider);
+@keyframes feed {
+  to {
+    background: var(--raised);
+  }
 }
 
-.task-item input[type="checkbox"] {
-  flex: none;
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
-  margin: 0 0.25rem 0 0;
-  accent-color: var(--accent);
-  cursor: pointer;
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .task-item input[type="checkbox"] {
+    transition: none;
+  }
+
+  .button:active:not(:disabled) {
+    transform: none;
+  }
 }
 
-.task-item__title {
-  flex: 1;
-  overflow-wrap: anywhere;
-  cursor: text;
-}
-
-.task-item--completed .task-item__title {
-  color: var(--muted);
-  text-decoration: line-through;
-}
-
-.task-filter {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 1.5rem 0 0.625rem;
-  font-size: 0.875rem;
-}
-
-.task-filter__count {
-  justify-self: end;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.task-filter__options {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  gap: 0.1875rem;
-  padding: 0.1875rem;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: #eceef1;
-}
+/* ---------- Docked (narrow) ---------- */
 
 @media (max-width: 35rem) {
+  /* Docked: the face itself narrows to Martian Mono's condensed width so
+     task titles keep their line instead of wrapping. The title stays wide. */
   .todo {
-    padding: 2rem 0.875rem;
+    padding: 1.25rem 0.875rem 2rem;
+    font-variation-settings: "wdth" 75;
+  }
+
+  .todo__title {
+    font-size: 1.1875rem;
   }
 
   .task-filter {
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.375rem 0.75rem;
+    gap: 0.625rem 0.75rem;
   }
 
   .task-filter__options {
@@ -281,20 +504,35 @@ body {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .task-filter__count {
+  .task-filter > .button {
+    grid-column: 1;
+    grid-row: 2;
     justify-self: start;
   }
 
-  .button--filter,
-  .task-item .button {
-    min-block-size: 2.75rem;
+  .task-filter__count {
+    grid-column: 2;
+    grid-row: 2;
   }
 
   .button--filter {
     padding-inline: 0.375rem;
   }
 
-  .task-list__state {
-    padding: 1.125rem;
+  .task-item {
+    column-gap: 0.5rem;
+    padding-inline-end: 0.125rem;
+  }
+
+  .task-item .button {
+    padding-inline: 0.3125rem;
+    font-size: 0.75rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .button--filter,
+  .task-item .button {
+    min-block-size: 2.75rem;
   }
 }
