@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Todo Rust app icon: a prompt caret that has ticked its line off.
+       Colors from DESIGN.md: ground #0b110e, band #131c17, rule #2f3b34, ink #eae8de, oxide #ec7f4b. -->
+  <rect x="0" y="0" width="1024" height="1024" rx="72" fill="#0b110e"/>
+  <!-- green-bar band behind the working line -->
+  <rect x="0" y="352" width="1024" height="320" fill="#131c17"/>
+  <!-- hairline sheet frame -->
+  <rect x="40" y="40" width="944" height="944" rx="40" fill="none" stroke="#2f3b34" stroke-width="12"/>
+  <!-- prompt caret (ink) -->
+  <path d="M184 316 L380 512 L184 708" fill="none" stroke="#eae8de" stroke-width="116" stroke-linecap="square" stroke-linejoin="miter"/>
+  <!-- check (oxide, the one live thing) -->
+  <path d="M572 572 L668 668 L852 440" fill="none" stroke="#ec7f4b" stroke-width="116" stroke-linecap="square" stroke-linejoin="miter"/>
+</svg>
