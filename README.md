@@ -46,8 +46,8 @@ pnpm tauri build          # desktop bundle
 Windows installers (`.msi` and NSIS `.exe`) are built by GitHub Actions on a Windows runner
 (`.github/workflows/release-windows.yml`), since WSL/Linux can only produce Linux bundles.
 
-1. Bump the version in `src-tauri/tauri.conf.json` (the release name and tag come from it). Keep
-   `package.json` and `src-tauri/Cargo.toml` on the same version.
+1. Bump the version in `src-tauri/tauri.conf.json`. Keep `package.json` and `src-tauri/Cargo.toml`
+   on the same version. The workflow fails if the pushed tag is not `v<version>`.
 2. Commit, then tag and push the tag:
 
    ```sh
@@ -58,8 +58,9 @@ Windows installers (`.msi` and NSIS `.exe`) are built by GitHub Actions on a Win
 3. When the workflow finishes, open the repository's **Releases** page: a draft release
    `Todo Rust v0.2.0` holds the installers. Review it and publish it.
 
-The workflow can also be started by hand (**Actions → Release (Windows) → Run workflow**); the
-installers are then also attached to the run as the `todo-rust-windows-installers` artifact.
+Every run also attaches the installers to the run as the `todo-rust-windows-installers` artifact.
+The workflow can be started by hand (**Actions → Release (Windows) → Run workflow**); manual runs
+only build and upload that artifact, they never create or modify a release.
 
 Installers are not code-signed, so Windows SmartScreen will warn on first run
 ("More info → Run anyway").

@@ -11,17 +11,18 @@ installer must be built on a Windows runner. The bundled icons are still the Tau
 - Custom icon that matches the terminal visual world (`DESIGN.md`), generated for every size with `pnpm tauri icon`.
 - GitHub Actions workflow on `windows-latest` producing `.msi` and NSIS `.exe` installers and attaching
   them to a draft GitHub Release.
-- Out of scope: code signing, auto-updater, macOS/Linux bundles, changing the app identifier (pending user decision).
+- Out of scope: code signing, auto-updater, macOS/Linux bundles.
 
 ## Constraints
 - Icon source kept in the repo (SVG) so it can be regenerated.
-- Workflow uses pinned major versions of official actions (`tauri-apps/tauri-action`).
+- Workflow actions use major-version tags (`dtolnay/rust-toolchain@stable` follows the stable channel); SHA pinning is a deferred hardening suggestion.
 - Pushing, tagging and running the workflow remain the user's decisions.
 - Artifacts in English; Conventional Commits, no AI attribution.
 
 ## Tasks
 - [x] T1 — Custom icon: SVG source + generated `src-tauri/icons/*` (route: delegated writer; trigger: design + generated asset set)
 - [x] T2 — `.github/workflows/release-windows.yml` (route: same writer)
+- [x] T3 — Fix review warnings + set identifier `dev.jazzielp.todorust` (route: inline; one mechanical workflow edit + one-line config, already understood)
 
 ## Acceptance criteria
 - Icon reads clearly at 16–32px and at large sizes; fits the terminal identity.
@@ -60,5 +61,12 @@ Strategy: ask-on-risk; single PR / fast-forward to main on user request.
   - Suggestion (risk): pin actions to commit SHAs or split build from a minimal-permission publish job.
   - Suggestions (readability): README wording on artifacts for manual runs; constraint text vs `rust-toolchain@stable`.
 
+- T3: tag push now verified against `tauri.conf.json` version; manual dispatch is build-only (empty
+  `tagName`/`releaseName`, confirmed in tauri-action docs: omitting them makes the action build-only);
+  artifact upload runs with `if: !cancelled()`; README wording fixed. Identifier changed to
+  `dev.jazzielp.todorust`; local WSL `tasks.db` copied from the old data dir (old copy kept).
+  Checks: `actionlint` clean; `cargo check -p todo-rust` passed.
+- Deferred: pin actions to SHAs / split publish job (risk suggestion).
+
 ## Next step
-User decision: fix the workflow warnings before pushing, or push as is; then run the workflow and test the installer.
+User: push and run the workflow (manual dispatch to test, then tag `v0.1.0`); test the installer on Windows.
