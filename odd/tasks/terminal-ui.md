@@ -75,7 +75,7 @@ Strategy: ask-on-risk; single PR.
   `color-scheme` (WebKitGTK 2.52 here supports it; Vite's lightningcss lowers it in the build with correct
   precedence). Persisted in `localStorage` `todo-rust:theme` (try/catch); inline `<head>` script applies it before
   paint. Tauri CSP is `null`, so the inline script is allowed.
-  - `pnpm build`: passed. `impeccable detect`: only the two pre-existing advisory type-ramp notes.
+  - Commit `00dd34e`. `pnpm build`: passed. `impeccable detect`: only the two pre-existing advisory type-ramp notes.
   - Screenshots (throwaway mocked build, not committed) at 420px and 900px: explicit dark (OS light), explicit
     light (OS dark), system with OS light, system with OS dark; plus the real dev server (load-error state).
     Switcher fits the docked header without overflow.
