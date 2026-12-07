@@ -6,25 +6,31 @@
  * active filter, checked state). Tokens are documented in DESIGN.md.
  */
 
+/*
+ * Theme: `color-scheme` decides which side of each light-dark() pair is used.
+ * No `data-theme` on <html> = system (follows prefers-color-scheme, dark first);
+ * `data-theme="dark" | "light"` pins it. Set before paint by index.html.
+ */
 :root {
-  color-scheme: dark;
+  color-scheme: dark light;
 
-  --ground: oklch(0.17 0.012 160);
-  --band: oklch(0.215 0.016 160);
-  --raised: oklch(0.25 0.018 160);
-  --rule: oklch(0.34 0.02 160);
-  --edge: oklch(0.52 0.03 155);
-  --ink: oklch(0.93 0.014 100);
-  --muted: oklch(0.74 0.02 150);
-  --gutter: oklch(0.64 0.05 155);
-  --oxide: oklch(0.71 0.15 45);
-  --oxide-strong: oklch(0.77 0.14 48);
-  --oxide-wash: oklch(0.71 0.15 45 / 0.14);
-  --on-oxide: oklch(0.17 0.012 160);
-  --danger: oklch(0.72 0.16 22);
-  --danger-wash: oklch(0.235 0.045 25);
-  --danger-edge: oklch(0.5 0.12 25);
+  --ground: light-dark(oklch(0.975 0.008 120), oklch(0.17 0.012 160));
+  --band: light-dark(oklch(0.94 0.03 150), oklch(0.215 0.016 160));
+  --raised: light-dark(oklch(0.92 0.03 150), oklch(0.25 0.018 160));
+  --rule: light-dark(oklch(0.8 0.03 155), oklch(0.34 0.02 160));
+  --edge: light-dark(oklch(0.6 0.03 155), oklch(0.52 0.03 155));
+  --ink: light-dark(oklch(0.22 0.015 160), oklch(0.93 0.014 100));
+  --muted: light-dark(oklch(0.45 0.02 155), oklch(0.74 0.02 150));
+  --gutter: light-dark(oklch(0.48 0.06 155), oklch(0.64 0.05 155));
+  --oxide: light-dark(oklch(0.53 0.15 42), oklch(0.71 0.15 45));
+  --oxide-strong: light-dark(oklch(0.47 0.14 40), oklch(0.77 0.14 48));
+  --oxide-wash: light-dark(oklch(0.53 0.15 42 / 0.1), oklch(0.71 0.15 45 / 0.14));
+  --on-oxide: light-dark(oklch(0.975 0.008 120), oklch(0.17 0.012 160));
+  --danger: light-dark(oklch(0.5 0.18 25), oklch(0.72 0.16 22));
+  --danger-wash: light-dark(oklch(0.95 0.03 25), oklch(0.235 0.045 25));
+  --danger-edge: light-dark(oklch(0.75 0.09 25), oklch(0.5 0.12 25));
   --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230b110e' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E");
+  --check-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23f6f8f2' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E");
 
   --radius: 2px;
   --row-pad: 0.5rem;
@@ -44,26 +50,19 @@
   scrollbar-gutter: stable;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color-scheme: light;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
 
-    --ground: oklch(0.975 0.008 120);
-    --band: oklch(0.94 0.03 150);
-    --raised: oklch(0.92 0.03 150);
-    --rule: oklch(0.8 0.03 155);
-    --edge: oklch(0.6 0.03 155);
-    --ink: oklch(0.22 0.015 160);
-    --muted: oklch(0.45 0.02 155);
-    --gutter: oklch(0.48 0.06 155);
-    --oxide: oklch(0.53 0.15 42);
-    --oxide-strong: oklch(0.47 0.14 40);
-    --oxide-wash: oklch(0.53 0.15 42 / 0.1);
-    --on-oxide: oklch(0.975 0.008 120);
-    --danger: oklch(0.5 0.18 25);
-    --danger-wash: oklch(0.95 0.03 25);
-    --danger-edge: oklch(0.75 0.09 25);
-    --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23f6f8f2' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E");
+/* Images cannot use light-dark(), so the check mark swaps with the scheme. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --check: var(--check-light);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --check: var(--check-light);
   }
 }
 
@@ -93,10 +92,18 @@ body {
   font-size: 0.875rem;
 }
 
-.todo__title {
-  margin: 0;
+.todo__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
   padding-block-end: 0.875rem;
   border-block-end: 1px solid var(--rule);
+}
+
+.todo__title {
+  margin: 0;
   font-size: 1.375rem;
   font-weight: 760;
   font-variation-settings: "wdth" 112.5;
@@ -288,6 +295,46 @@ body {
   justify-self: end;
   color: var(--muted);
   white-space: nowrap;
+}
+
+/* ---------- Theme switcher (header) ---------- */
+
+/* A setting, not the live thing: the pressed segment is ink on raised, never oxide. */
+.theme-switcher {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.theme-switcher__option {
+  min-block-size: 1.875rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.theme-switcher__option + .theme-switcher__option {
+  border-inline-start: 1px solid var(--rule);
+}
+
+.theme-switcher__option[aria-pressed="true"] {
+  background: var(--raised);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .theme-switcher__option:hover:not(:disabled) {
+    border-color: var(--rule);
+    color: var(--ink);
+  }
+
+  .theme-switcher__option:hover:not([aria-pressed="true"]) {
+    background: var(--band);
+  }
 }
 
 /* ---------- Listing frame ---------- */
@@ -532,6 +579,7 @@ body {
 
 @media (pointer: coarse) {
   .button--filter,
+  .theme-switcher__option,
   .task-item .button {
     min-block-size: 2.75rem;
   }

@@ -24,6 +24,9 @@ used beside the editor and terminal (see `PRODUCT.md`).
 - [x] T0 — PRODUCT.md captured (user answers: terminal/technical; solo dev while programming)
 - [x] T1 — New visual world in `src/App.css` (+ minimal markup tweaks, local font) (route: delegated writer; trigger: 2+ non-trivial files and broad skill reading) — commit `0a5ffb8`
 - [x] T2 — `DESIGN.md` from the shipped result (route: same writer; documenter subagent) — commit `a876272`
+- [x] T3 — Theme switcher: system / dark / light, persisted in localStorage, applied before React loads
+  (route: delegated writer; trigger: 2+ non-trivial files). Reason: under WSLg the webview reports light
+  even when Windows is dark (confirmed: `GTK_THEME=Adwaita:dark` renders dark), so the user wants a manual choice.
 
 ## Acceptance criteria
 - Dark-first terminal identity with a deliberate monospace typeface bundled locally.
@@ -65,6 +68,17 @@ Strategy: ask-on-risk; single PR.
   - R3-001 (warning): no automated frontend test for the load state machine (no frontend test runner yet).
   - R3-002: a failed retry leaves keyboard focus on the document body instead of the new Retry button.
   - R3-003: on fine pointers, hovering the pressed filter replaces its oxide wash with the neutral hover.
+
+- T3 (theme switcher, route: delegated writer): `useTheme` hook + presentational `ThemeSwitcher` (aria-pressed
+  segments, `role="group"` "Theme") passed into `TodoContainer` via a `headerAction` slot from `App`. System = no
+  `data-theme`; Dark/Light set `:root[data-theme]`. Tokens rewritten once as `light-dark()` pairs driven by
+  `color-scheme` (WebKitGTK 2.52 here supports it; Vite's lightningcss lowers it in the build with correct
+  precedence). Persisted in `localStorage` `todo-rust:theme` (try/catch); inline `<head>` script applies it before
+  paint. Tauri CSP is `null`, so the inline script is allowed.
+  - `pnpm build`: passed. `impeccable detect`: only the two pre-existing advisory type-ramp notes.
+  - Screenshots (throwaway mocked build, not committed) at 420px and 900px: explicit dark (OS light), explicit
+    light (OS dark), system with OS light, system with OS dark; plus the real dev server (load-error state).
+    Switcher fits the docked header without overflow.
 
 ## Next step
 Run the app in Tauri (`pnpm tauri dev`) for a visual check; then decide on PR and follow-ups R3-002/R3-003.

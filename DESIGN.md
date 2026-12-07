@@ -112,6 +112,15 @@ components:
   filter-segment-active:
     backgroundColor: "{colors.oxide-wash}"
     textColor: "{colors.oxide}"
+  theme-switcher:
+    backgroundColor: "transparent"
+    textColor: "{colors.muted}"
+    rounded: "0"
+    padding: "0.25rem 0.5rem"
+    height: "1.875rem"
+  theme-switcher-active:
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.ink}"
   input:
     backgroundColor: "{colors.band}"
     textColor: "{colors.ink}"
@@ -144,7 +153,7 @@ The task list is a printed program listing on continuous-feed green-bar paper, r
 
 One face does all the work. Martian Mono Variable, bundled locally, sets the title wide, the work at normal width, and, when the window is docked narrow, the work condensed so titles keep their line. Color is almost entirely green-tinted neutrals; a single warm oxide is held back for the one live thing on screen. Depth comes from tonal steps and hairlines, never from shadow.
 
-Dark is the primary theme. A light theme follows `prefers-color-scheme: light` and maps to the literal paper: pale ground, pale green bands, dark ink, a deeper oxide. It is the same system with re-pointed tokens, not a separate design.
+Dark is the primary theme. A light theme maps to the literal paper: pale ground, pale green bands, dark ink, a deeper oxide. It is the same system with re-pointed tokens, not a separate design. The theme is chosen in the header (System, Dark, Light); System follows `prefers-color-scheme`.
 
 **Key Characteristics:**
 - Numbered lines in a left gutter, alternate rows banded.
@@ -173,7 +182,12 @@ Green-tinted near-black neutrals with one warm rust accent and a separate danger
 - **Muted Ink** (`muted`): placeholder, counts, idle row actions, inactive filter labels, completed task text, state details.
 - **Gutter Green** (`gutter`): line numbers and the strike-through color on completed tasks.
 
-Each neutral and accent has a `-light` twin used under `prefers-color-scheme: light`.
+Each neutral and accent has a `-light` twin. Tokens are written once as `light-dark(<light>, <dark>)` pairs on `:root`, so the active `color-scheme` picks the side:
+
+- **System** (default): no `data-theme` on `<html>`; `color-scheme: dark light` follows `prefers-color-scheme`.
+- **Dark / Light:** `:root[data-theme="dark"|"light"]` pins `color-scheme`, which also themes native controls and scrollbars.
+- The check-mark image cannot use `light-dark()`, so `--check` swaps to `--check-light` under `[data-theme="light"]` and, for System, under `prefers-color-scheme: light`.
+- The choice persists in `localStorage` (`todo-rust:theme`, absent for System). An inline script in `index.html` applies it before first paint, so there is no flash; storage failures fall back to System.
 
 ### Named Rules
 **The One Live Thing Rule.** Oxide appears only on the primary action, focus, caret, selection, the active filter and checked boxes. It never decorates, never labels a heading, never fills a background panel.
@@ -202,7 +216,7 @@ Each neutral and accent has a `-light` twin used under `prefers-color-scheme: li
 
 ## Layout
 
-A single column, `max-inline-size: 46rem`, centered, padded 1.75rem / 1.5rem / 3rem (top, sides, bottom). Order is fixed: title with hairline rule, composer (input plus Add), toolbar, listing frame. Rhythm uses 0.5rem, 0.625rem, 0.75rem and 1.25rem steps; sections separate by 1.25rem.
+A single column, `max-inline-size: 46rem`, centered, padded 1.75rem / 1.5rem / 3rem (top, sides, bottom). Order is fixed: header (title left, theme switcher right, one hairline rule under both; wraps if it must), composer (input plus Add), toolbar, listing frame. Rhythm uses 0.5rem, 0.625rem, 0.75rem and 1.25rem steps; sections separate by 1.25rem.
 
 The toolbar is one grid line: the segmented filter left, a flexible spacer, Clear completed, then the count tight against the right margin. The count is right-aligned tabular text, outboard of its action.
 
@@ -210,7 +224,7 @@ Each listing row is a five-column grid: a 3.25ch gutter holding the line number 
 
 **Docked (max-width 35rem):** padding tightens to 1.25rem / 0.875rem / 2rem; work text condenses to `wdth` 75; the filter takes its own full-width line in three equal segments with Clear completed and the count on the line below; row button padding and gaps tighten.
 
-**Coarse pointer:** filter segments and row buttons grow to a 2.75rem minimum target.
+**Coarse pointer:** filter segments, theme segments and row buttons grow to a 2.75rem minimum target.
 
 ## Elevation & Depth
 
@@ -236,6 +250,11 @@ Restrained, outlined, typed in mono.
 - **Style:** one bordered group (1px `edge`, 2px radius) of three square segments divided by `rule` hairlines; labels `muted`.
 - **State:** the pressed segment (`aria-pressed="true"`) takes `oxide-wash` fill, `oxide` text at 700 and a 2px inset `oxide` underline. Unpressed segments hover to `raised` with `ink` text.
 
+### Theme switcher (header)
+- **Style:** a compact segmented group (System, Dark, Light) beside the title: 1px `rule` border, 2px radius, `rule` dividers, 0.75rem labels in `muted`, 1.875rem tall, 0.25rem 0.5rem padding. Quieter than the filter: it is a setting, not the work.
+- **State:** the pressed segment takes `raised` fill and `ink` text at 700, never `oxide` (The One Live Thing Rule). Unpressed segments hover to `band` with `ink` text.
+- **Accessibility:** `role="group"` with `aria-label="Theme"`, `aria-pressed` buttons, the standard `oxide` focus outline.
+
 ### Inputs / Fields
 - **Style:** `band` fill, 1px `edge` border, 2px radius, 0.5rem 0.75rem padding, `ink` text, `muted` placeholder at full opacity, `oxide` caret. Composer is 2.75rem tall; the inline rename field spans the title and Edit columns with tighter vertical padding.
 - **Focus:** border turns `oxide` with a 1px `oxide` outline at 0 offset.
@@ -260,7 +279,7 @@ Loading, empty and error states replace the rows inside the same frame: minimum 
 - **Do** reserve `oxide` for the primary action, focus, caret, selection, active filter and checked state.
 - **Do** keep row actions muted at rest and reveal Delete's `danger` only on hover or focus.
 - **Do** render loading, empty and error states inside the listing frame, gutter hairline intact.
-- **Do** re-point the same tokens for the light theme rather than designing separate light components.
+- **Do** re-point the same tokens for the light theme rather than designing separate light components; theme selection only changes `color-scheme`.
 
 ### Don't:
 - **Don't** put the list in a centered white or raised card with rounded rows; the window is the sheet.
