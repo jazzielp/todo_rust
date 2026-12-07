@@ -59,5 +59,12 @@ Strategy: ask-on-risk; single PR.
   verdict `ship` on the scored fixes.
 - Not checked in a real Tauri window (WebKitGTK); hover/focus-visible states verified from CSS only.
 
+- RDD: assess medium, `slice_budget_reached` (1799 lines incl. lockfile); consent granted by user; one-lens
+  review (reliability) approved and acknowledged (lineage `review-b163451406b888c9`, authority burned).
+  Informational follow-ups (non-blocking):
+  - R3-001 (warning): no automated frontend test for the load state machine (no frontend test runner yet).
+  - R3-002: a failed retry leaves keyboard focus on the document body instead of the new Retry button.
+  - R3-003: on fine pointers, hovering the pressed filter replaces its oxide wash with the neutral hover.
+
 ## Next step
-Run the app in Tauri (`pnpm tauri dev`) for a visual check; then decide on PR.
+Run the app in Tauri (`pnpm tauri dev`) for a visual check; then decide on PR and follow-ups R3-002/R3-003.
