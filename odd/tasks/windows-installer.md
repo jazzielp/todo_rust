@@ -67,6 +67,9 @@ Strategy: ask-on-risk; single PR / fast-forward to main on user request.
   `dev.jazzielp.todorust`; local WSL `tasks.db` copied from the old data dir (old copy kept).
   Checks: `actionlint` clean; `cargo check -p todo-rust` passed.
 - Deferred: pin actions to SHAs / split publish job (risk suggestion).
+- RDD on T3 (`48959d4`): high risk; consent granted; four-lens review approved and acknowledged, authority burned.
+  Only suggestions: the identifier change has no in-app data migration (accepted: single dev machine,
+  data copied by hand; Windows has no prior install).
 
 ## Next step
 User: push and run the workflow (manual dispatch to test, then tag `v0.1.0`); test the installer on Windows.
