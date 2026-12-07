@@ -51,5 +51,14 @@ Strategy: ask-on-risk; single PR / fast-forward to main on user request.
 - Checks: `pnpm build` passed; `cargo check -p todo-rust` passed; `actionlint` clean.
 - Not run: the workflow itself (push/tag are user decisions).
 
+- RDD: assess high (`high_risk`, shell in workflow); consent granted; four-lens review approved and
+  acknowledged (lineage `review-b57771ced0027634`, authority burned). Non-blocking findings:
+  - Warning (resilience + reliability): no check that the pushed `v*` tag matches the app version; a tag
+    without a version bump publishes to the old version's release.
+  - Warning (reliability): manual dispatch from any branch reuses the existing version release and can replace its installers.
+  - Warning (reliability): the artifact upload "fallback" has no `if: always()`, so it is skipped when publishing fails.
+  - Suggestion (risk): pin actions to commit SHAs or split build from a minimal-permission publish job.
+  - Suggestions (readability): README wording on artifacts for manual runs; constraint text vs `rust-toolchain@stable`.
+
 ## Next step
-User: push branch, then run the workflow (manual dispatch or `v*` tag) and test the installer on Windows.
+User decision: fix the workflow warnings before pushing, or push as is; then run the workflow and test the installer.
