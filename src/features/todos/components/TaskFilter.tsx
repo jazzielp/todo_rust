@@ -2,7 +2,7 @@ import { FILTERS, type Filter } from "../filter";
 
 interface TaskFilterProps {
   filter: Filter;
-  activeCount: number;
+  activeCount: number | null;
   hasCompleted: boolean;
   onFilterChange: (filter: Filter) => void;
   onClearCompleted: () => void;
@@ -22,16 +22,13 @@ export function TaskFilter({
   onClearCompleted,
 }: TaskFilterProps) {
   return (
-    <footer className="task-filter">
-      <span className="task-filter__count">
-        {activeCount} {activeCount === 1 ? "item" : "items"} left
-      </span>
+    <div className="task-filter">
       <div className="task-filter__options" role="group" aria-label="Filter tasks">
         {FILTERS.map((option) => (
           <button
             key={option}
             type="button"
-            className={`button${option === filter ? " button--selected" : ""}`}
+            className="button button--filter"
             aria-pressed={option === filter}
             onClick={() => onFilterChange(option)}
           >
@@ -39,6 +36,11 @@ export function TaskFilter({
           </button>
         ))}
       </div>
+      <span className="task-filter__count" role="status">
+        {activeCount === null
+          ? "Tasks left: —"
+          : `${activeCount} ${activeCount === 1 ? "task" : "tasks"} left`}
+      </span>
       <button
         className="button"
         type="button"
@@ -47,6 +49,6 @@ export function TaskFilter({
       >
         Clear completed
       </button>
-    </footer>
+    </div>
   );
 }
