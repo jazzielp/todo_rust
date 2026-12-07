@@ -1,0 +1,55 @@
+# Feature: windows-installer
+
+## Objective
+Ship a Windows installer for Todo Rust, built by GitHub Actions, with a custom app icon.
+
+## Problem / Why
+Development happens in WSL2, which can only produce Linux bundles. The user runs Windows, so the
+installer must be built on a Windows runner. The bundled icons are still the Tauri template defaults.
+
+## Scope
+- Custom icon that matches the terminal visual world (`DESIGN.md`), generated for every size with `pnpm tauri icon`.
+- GitHub Actions workflow on `windows-latest` producing `.msi` and NSIS `.exe` installers and attaching
+  them to a draft GitHub Release.
+- Out of scope: code signing, auto-updater, macOS/Linux bundles, changing the app identifier (pending user decision).
+
+## Constraints
+- Icon source kept in the repo (SVG) so it can be regenerated.
+- Workflow uses pinned major versions of official actions (`tauri-apps/tauri-action`).
+- Pushing, tagging and running the workflow remain the user's decisions.
+- Artifacts in English; Conventional Commits, no AI attribution.
+
+## Tasks
+- [x] T1 — Custom icon: SVG source + generated `src-tauri/icons/*` (route: delegated writer; trigger: design + generated asset set)
+- [x] T2 — `.github/workflows/release-windows.yml` (route: same writer)
+
+## Acceptance criteria
+- Icon reads clearly at 16–32px and at large sizes; fits the terminal identity.
+- `pnpm tauri icon` output replaces the template icons; `pnpm build` and `cargo check` still pass.
+- Workflow triggers on `v*` tags and manual dispatch; builds on Windows; uploads installers to a draft release.
+
+## Checks
+- `pnpm build`; `cargo check -p todo-rust` (src-tauri)
+- Rendered review of the icon at small and large sizes
+- Workflow YAML validated (actionlint if available, otherwise structural review)
+
+## Delivery
+Strategy: ask-on-risk; single PR / fast-forward to main on user request.
+
+## Progress / Evidence
+- Branch `feat/windows-installer` created from `main` (`8b1baa1`).
+
+- T1 done in `c9c3a89` (`feat(tauri): add custom app icon`). Source `src-tauri/icons/icon.svg`: green-black
+  ground tile, one green-bar band, hairline frame, ink prompt caret `>` and oxide check. Generated with
+  `pnpm tauri icon src-tauri/icons/icon.svg` (SVG accepted, no PNG intermediate); android/ios outputs removed;
+  `bundle.icon` unchanged (all listed files exist). Rendered review at 16/24/32/48/128/512 on dark and light
+  backgrounds: caret and check stay separate and legible at 16px.
+- T2 done in `621c7c7` (`ci: build windows installer with github actions`): `release-windows.yml` (tags `v*` +
+  `workflow_dispatch`, `windows-latest`, pnpm 12, Node LTS, Rust stable, rust-cache on root workspace,
+  `tauri-action@v0` draft release `v__VERSION__`, upload-artifact fallback from `target/release/bundle`),
+  README "Releasing" section.
+- Checks: `pnpm build` passed; `cargo check -p todo-rust` passed; `actionlint` clean.
+- Not run: the workflow itself (push/tag are user decisions).
+
+## Next step
+User: push branch, then run the workflow (manual dispatch or `v*` tag) and test the installer on Windows.
