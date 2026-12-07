@@ -40,3 +40,26 @@ cargo test -p todo-core   # domain, service and repository tests
 pnpm build                # type-check and bundle the frontend
 pnpm tauri build          # desktop bundle
 ```
+
+## Releasing
+
+Windows installers (`.msi` and NSIS `.exe`) are built by GitHub Actions on a Windows runner
+(`.github/workflows/release-windows.yml`), since WSL/Linux can only produce Linux bundles.
+
+1. Bump the version in `src-tauri/tauri.conf.json` (the release name and tag come from it). Keep
+   `package.json` and `src-tauri/Cargo.toml` on the same version.
+2. Commit, then tag and push the tag:
+
+   ```sh
+   git tag v0.2.0
+   git push origin v0.2.0
+   ```
+
+3. When the workflow finishes, open the repository's **Releases** page: a draft release
+   `Todo Rust v0.2.0` holds the installers. Review it and publish it.
+
+The workflow can also be started by hand (**Actions → Release (Windows) → Run workflow**); the
+installers are then also attached to the run as the `todo-rust-windows-installers` artifact.
+
+Installers are not code-signed, so Windows SmartScreen will warn on first run
+("More info → Run anyway").
